@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Birdemic Roulette</title>
+<meta name="description" content="Tire au hasard un extrait de Birdemic parmi 11 et lance la vidéo directement à ce moment.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --night: #0d1226;
+    --night-2: #171f3d;
+    --dusk: #2d3a7c;
+    --ember: #c8433a;
+    --flame: #f08a2c;
+    --sun: #ffd166;
+    --blood: #e0261c;
+    --blood-dark: #9c1710;
+    --text: #f4f1ff;
+    --muted: #b9bfe0;
+    --display: "Bowlby One", Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+    --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--night); }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--text);
+    font-family: var(--body);
+    line-height: 1.55;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Ciel en bandes franches, façon effet spécial low-cost */
+  .scene {
+    position: fixed; inset: 0; z-index: -1;
+    background:
+      linear-gradient(to bottom,
+        #131b3f 0 22%,
+        var(--dusk) 22% 40%,
+        #8a3f6b 40% 54%,
+        var(--ember) 54% 66%,
+        var(--flame) 66% 78%,
+        var(--sun) 78% 100%);
+  }
+  .sun {
+    position: fixed; z-index: -1;
+    left: 50%; bottom: 14vh;
+    width: min(34vw, 260px); aspect-ratio: 1;
+    margin-left: calc(min(34vw, 260px) / -2);
+    border-radius: 50%;
+    background: #fff3c4;
+  }
+  .hills {
+    position: fixed; z-index: -1; left: 0; right: 0; bottom: 0;
+    width: 100%; height: 26vh; min-height: 140px;
+    display: block;
+  }
+  .birds { position: fixed; inset: 0 0 40% 0; z-index: -1; pointer-events: none; }
+  .bird {
+    position: absolute; width: 46px; height: 20px; fill: var(--night);
+    animation: flyin 2.6s cubic-bezier(.2,.7,.3,1) both;
+  }
+  .b1 { top: 12%; left: 14%; transform: scale(1.3); animation-delay: .1s; }
+  .b2 { top: 20%; left: 70%; transform: scale(.9); animation-delay: .3s; }
+  .b3 { top: 8%;  left: 52%; transform: scale(.7); animation-delay: .5s; }
+  .b4 { top: 30%; left: 28%; transform: scale(.6); animation-delay: .7s; }
+  .b5 { top: 26%; left: 88%; transform: scale(1.1); animation-delay: .2s; }
+  @keyframes flyin {
+    from { opacity: 0; translate: -60vw 6vh; }
+    to   { opacity: 1; translate: 0 0; }
+  }
+
+  .wrap { width: 100%; max-width: 980px; margin: 0 auto; padding: 3rem 1.25rem 7rem; }
+
+  header { margin-bottom: 2rem; }
+  h1 {
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: clamp(2.8rem, 10.5vw, 6.4rem);
+    line-height: .92;
+    margin: 0 0 1rem;
+    color: #fff;
+    text-shadow: 5px 5px 0 var(--night), 9px 9px 0 rgba(13,18,38,.35);
+    text-wrap: balance;
+  }
+  .lead {
+    margin: 0; max-width: 46ch;
+    font-size: clamp(1.05rem, 2.4vw, 1.25rem);
+    color: #fff;
+    text-shadow: 0 1px 8px rgba(13,18,38,.7);
+  }
+
+  .frame {
+    background: var(--night);
+    border: 6px solid var(--night);
+    border-radius: 10px;
+    box-shadow: 10px 10px 0 rgba(13,18,38,.45);
+    overflow: hidden;
+  }
+  .stage { position: relative; aspect-ratio: 16 / 9; width: 100%; background: var(--night-2); }
+  .stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .placeholder {
+    position: absolute; inset: 0;
+    display: grid; place-items: center; align-content: center; gap: .6rem;
+    text-align: center; padding: 1.25rem;
+    color: var(--muted);
+  }
+  .placeholder strong {
+    font-family: var(--display); font-weight: 400;
+    font-size: clamp(1.4rem, 4.4vw, 2.4rem); color: var(--text);
+  }
+
+  .bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem;
+    padding: 1.1rem 1.25rem;
+    background: var(--night);
+  }
+  button.attack {
+    font-family: var(--display);
+    font-size: clamp(1.15rem, 3.6vw, 1.6rem);
+    letter-spacing: .02em;
+    color: #fff;
+    background: var(--blood);
+    border: 0; border-radius: 8px;
+    padding: .75em 1.3em;
+    cursor: pointer;
+    box-shadow: 0 6px 0 var(--blood-dark);
+    transition: transform .08s ease, box-shadow .08s ease, background .15s ease;
+  }
+  button.attack:hover { background: #ee3a2f; }
+  button.attack:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--blood-dark); }
+
+  .readout { display: grid; gap: .15rem; min-width: 0; }
+  .readout .now { font-size: 1.05rem; color: var(--muted); }
+  .readout .now b {
+    font-family: var(--display); font-weight: 400;
+    font-size: 1.9rem; color: var(--sun); letter-spacing: .02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .readout a { color: var(--text); font-size: .95rem; text-underline-offset: 3px; }
+  .count { margin-left: auto; text-align: right; color: var(--muted); font-size: .9rem; }
+  .count b { display: block; font-family: var(--display); font-weight: 400; font-size: 1.7rem; color: var(--text); line-height: 1; }
+
+  .clips {
+    margin-top: 2.25rem;
+    background: rgba(13,18,38,.92);
+    border-radius: 10px;
+    padding: 1.4rem 1.25rem 1.5rem;
+    box-shadow: 10px 10px 0 rgba(13,18,38,.35);
+  }
+  h2 { font-family: var(--display); font-weight: 400; font-size: 1.4rem; margin: 0 0 .25rem; }
+  .clips p { margin: 0 0 1rem; color: var(--muted); font-size: .95rem; max-width: 60ch; }
+  .grid { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); }
+  .clip {
+    width: 100%;
+    display: grid; gap: .1rem; justify-items: start;
+    font: inherit; color: var(--text); text-align: left;
+    background: var(--night-2);
+    border: 2px solid transparent;
+    border-radius: 8px;
+    padding: .6rem .75rem;
+    cursor: pointer;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .clip .n { font-size: .78rem; color: var(--muted); }
+  .clip .t { font-family: var(--display); font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+  .clip:hover { background: var(--dusk); }
+  .clip.seen .n::after { content: " \00b7 vu"; }
+  .clip[aria-current="true"] { background: var(--blood); border-color: #fff; }
+  .clip[aria-current="true"] .n { color: #ffd9d5; }
+
+  footer { margin-top: 1.75rem; font-size: .85rem; color: #fff; text-shadow: 0 1px 6px rgba(13,18,38,.8); }
+
+  button:focus-visible, a:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+
+  @media (max-width: 560px) {
+    .wrap { padding-top: 2rem; }
+    .count { margin-left: 0; text-align: left; }
+    button.attack { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bird { animation: none; }
+    button.attack, .clip { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="scene" aria-hidden="true"></div>
+<div class="sun" aria-hidden="true"></div>
+<svg class="hills" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 200V120C120 70 220 90 330 120S520 160 640 110 860 50 980 90 1130 130 1200 100V200Z" fill="#161c3a"/>
+  <path d="M0 200V160C150 120 260 150 400 170S650 130 800 150 1050 175 1200 140V200Z" fill="#0d1226"/>
+</svg>
+<div class="birds" aria-hidden="true">
+  <svg class="bird b1" viewBox="0 0 40 18"><path d="M0 9Q10 -2 20 9Q30 -2 40 9Q30 6 20 17Q10 6 0 9Z"/></svg>
+  <svg class="bird b2" viewBox="0 0 40 18"><path d="M0 9Q10 -2 20 9Q30 -2 40 9Q30 6 20 17Q10 6 0 9Z"/></svg>
+  <svg class="bird b3" viewBox="0 0 40 18"><path d="M0 9Q10 -2 20 9Q30 -2 40 9Q30 6 20 17Q10 6 0 9Z"/></svg>
+  <svg class="bird b4" viewBox="0 0 40 18"><path d="M0 9Q10 -2 20 9Q30 -2 40 9Q30 6 20 17Q10 6 0 9Z"/></svg>
+  <svg class="bird b5" viewBox="0 0 40 18"><path d="M0 9Q10 -2 20 9Q30 -2 40 9Q30 6 20 17Q10 6 0 9Z"/></svg>
+</div>
+
+<div class="wrap">
+  <header>
+    <h1>Birdemic Roulette</h1>
+    <p class="lead">Un clic tire un extrait au hasard parmi 11, et la vidéo démarre directement à ce moment.</p>
+  </header>
+
+  <main>
+    <div class="frame">
+      <div class="stage" id="stage">
+        <div class="placeholder" id="placeholder">
+          <strong>Les oiseaux attendent ton signal.</strong>
+          <span>Appuie sur le bouton rouge pour lancer un extrait.</span>
+        </div>
+      </div>
+      <div class="bar">
+        <button type="button" class="attack" id="attack">ATTAQUE ALÉATOIRE</button>
+        <div class="readout" aria-live="polite">
+          <span class="now" id="now">Aucun extrait tiré pour l'instant.</span>
+          <a id="yt" href="#" target="_blank" rel="noopener" hidden>Ouvrir sur YouTube si le lecteur affiche une erreur</a>
+        </div>
+        <div class="count"><b id="count">0</b>attaques</div>
+      </div>
+    </div>
+
+    <section class="clips" aria-labelledby="clips-title">
+      <h2 id="clips-title">Les 11 extraits</h2>
+      <p>Clique sur un minutage pour le lancer directement. Le tirage aléatoire évite de répéter deux fois de suite le même extrait.</p>
+      <ul class="grid" id="grid"></ul>
+    </section>
+  </main>
+
+  <footer>Vidéo hébergée sur YouTube, lecteur intégré.</footer>
+</div>
+
+<script>
+(function () {
+  var VIDEO_ID = "jXXBQpV6Gvw";
+  var CLIPS = ["47:00", "50:54", "53:37", "57:44", "1:03:48", "1:04:51",
+               "1:06:38", "1:07:54", "1:11:04", "1:12:55", "1:25:54"];
+
+  function toSeconds(ts) {
+    return ts.split(":").reduce(function (acc, p) { return acc * 60 + Number(p); }, 0);
+  }
+
+  var stage = document.getElementById("stage");
+  var placeholder = document.getElementById("placeholder");
+  var nowEl = document.getElementById("now");
+  var ytEl = document.getElementById("yt");
+  var countEl = document.getElementById("count");
+  var grid = document.getElementById("grid");
+  var current = -1, attacks = 0, seen = {}, buttons = [];
+
+  CLIPS.forEach(function (ts, i) {
+    var li = document.createElement("li");
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "clip";
+    b.innerHTML = '<span class="n">Extrait ' + (i + 1) + '</span><span class="t">' + ts + '</span>';
+    b.addEventListener("click", function () { play(i, false); });
+    li.appendChild(b);
+    grid.appendChild(li);
+    buttons.push(b);
+  });
+
+  function play(index, isAttack) {
+    var ts = CLIPS[index], secs = toSeconds(ts);
+    current = index;
+    seen[index] = true;
+    if (isAttack) { attacks += 1; countEl.textContent = attacks; }
+
+    if (placeholder) { placeholder.remove(); placeholder = null; }
+    var old = stage.querySelector("iframe");
+    if (old) old.remove();
+
+    var f = document.createElement("iframe");
+    f.src = "https://www.youtube.com/embed/" + VIDEO_ID + "?start=" + secs +
+            "&autoplay=1&rel=0&playsinline=1";
+    f.title = "Birdemic, extrait à " + ts;
+    f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    f.allowFullscreen = true;
+    f.referrerPolicy = "strict-origin-when-cross-origin";
+    stage.appendChild(f);
+
+    nowEl.innerHTML = 'Extrait ' + (index + 1) + ' sur ' + CLIPS.length + ' : <b>' + ts + '</b>';
+    ytEl.href = "https://www.youtube.com/watch?v=" + VIDEO_ID + "&t=" + secs + "s";
+    ytEl.hidden = false;
+
+    buttons.forEach(function (b, i) {
+      if (i === index) b.setAttribute("aria-current", "true");
+      else b.removeAttribute("aria-current");
+      b.classList.toggle("seen", !!seen[i]);
+    });
+  }
+
+  document.getElementById("attack").addEventListener("click", function () {
+    var next;
+    do { next = Math.floor(Math.random() * CLIPS.length); }
+    while (next === current && CLIPS.length > 1);
+    play(next, true);
+  });
+})();
+</script>
+</body>
+</html>
