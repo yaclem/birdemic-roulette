@@ -11,10 +11,8 @@
 <style>
   :root {
     --night: #0d1226;
-    --night-2: #171f3d;
+    --night-2: #1a2142;
     --dusk: #2d3a7c;
-    --ember: #c8433a;
-    --flame: #f08a2c;
     --sun: #ffd166;
     --blood: #e0261c;
     --blood-dark: #9c1710;
@@ -26,109 +24,57 @@
   * { box-sizing: border-box; }
   html { background: var(--night); }
   body {
-    margin: 0;
-    min-height: 100vh;
-    color: var(--text);
-    font-family: var(--body);
-    line-height: 1.55;
-    position: relative;
-    overflow-x: hidden;
+    margin: 0; min-height: 100vh;
+    color: var(--text); font-family: var(--body); line-height: 1.55;
+    position: relative; overflow-x: hidden;
   }
 
-  /* Ciel en bandes franches, façon effet spécial low-cost */
+  /* Ciel orange plat, comme dans le film : aucune nuance, aucune profondeur */
   .scene {
-    position: fixed; inset: 0; z-index: -1;
+    position: fixed; inset: 0; z-index: -3;
     background:
       linear-gradient(to bottom,
-        #131b3f 0 22%,
-        var(--dusk) 22% 40%,
-        #8a3f6b 40% 54%,
-        var(--ember) 54% 66%,
-        var(--flame) 66% 78%,
-        var(--sun) 78% 100%);
+        #d4381a 0 20%,
+        #e24f1e 20% 40%,
+        #ee6f26 40% 58%,
+        #f69533 58% 76%,
+        #ffc15a 76% 100%);
   }
   .sun {
-    position: fixed; z-index: -1;
-    left: 50%; bottom: 14vh;
-    width: min(34vw, 260px); aspect-ratio: 1;
-    margin-left: calc(min(34vw, 260px) / -2);
-    border-radius: 50%;
-    background: #fff3c4;
+    position: fixed; z-index: -3; left: 50%; bottom: 14vh;
+    width: min(30vw, 240px); aspect-ratio: 1;
+    margin-left: calc(min(30vw, 240px) / -2);
+    border-radius: 50%; background: #fff3c4;
   }
-  .hills {
-    position: fixed; z-index: -1; left: 0; right: 0; bottom: 0;
-    width: 100%; height: 26vh; min-height: 140px;
-    display: block;
-  }
-  .birds { position: fixed; inset: 0 0 40% 0; z-index: -1; pointer-events: none; }
-  .bird {
-    position: absolute; width: 46px; height: 20px; fill: var(--night);
-    animation: flyin 2.6s cubic-bezier(.2,.7,.3,1) both;
-  }
-  .b1 { top: 12%; left: 14%; transform: scale(1.3); animation-delay: .1s; }
-  .b2 { top: 20%; left: 70%; transform: scale(.9); animation-delay: .3s; }
-  .b3 { top: 8%;  left: 52%; transform: scale(.7); animation-delay: .5s; }
-  .b4 { top: 30%; left: 28%; transform: scale(.6); animation-delay: .7s; }
-  .b5 { top: 26%; left: 88%; transform: scale(1.1); animation-delay: .2s; }
-  @keyframes flyin {
-    from { opacity: 0; translate: -60vw 6vh; }
-    to   { opacity: 1; translate: 0 0; }
-  }
+  .hills { position: fixed; z-index: -2; left: 0; right: 0; bottom: 0; width: 100%; height: 22vh; min-height: 120px; display: block; }
 
-  .wrap { width: 100%; max-width: 980px; margin: 0 auto; padding: 3rem 1.25rem 7rem; }
+  /* Calque des oiseaux : derrière le contenu, jamais cliquable */
+  .birds { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+  .bird { position: absolute; left: 0; top: 0; display: block; transform-origin: 50% 50%; will-change: transform; }
+  .boom { position: absolute; width: 120px; height: 120px; transform-origin: 50% 50%; }
+
+  .wrap { width: 100%; max-width: 980px; margin: 0 auto; padding: 3rem 1.25rem 7rem; position: relative; }
 
   header { margin-bottom: 2rem; }
   h1 {
-    font-family: var(--display);
-    font-weight: 400;
-    font-size: clamp(2.8rem, 10.5vw, 6.4rem);
-    line-height: .92;
-    margin: 0 0 1rem;
-    color: #fff;
+    font-family: var(--display); font-weight: 400;
+    font-size: clamp(2.8rem, 10.5vw, 6.4rem); line-height: .92;
+    margin: 0 0 1rem; color: #fff;
     text-shadow: 5px 5px 0 var(--night), 9px 9px 0 rgba(13,18,38,.35);
     text-wrap: balance;
   }
-  .lead {
-    margin: 0; max-width: 46ch;
-    font-size: clamp(1.05rem, 2.4vw, 1.25rem);
-    color: #fff;
-    text-shadow: 0 1px 8px rgba(13,18,38,.7);
-  }
+  .lead { margin: 0; max-width: 46ch; font-size: clamp(1.05rem, 2.4vw, 1.25rem); color: #fff; text-shadow: 0 1px 8px rgba(13,18,38,.8); }
 
-  .frame {
-    background: var(--night);
-    border: 6px solid var(--night);
-    border-radius: 10px;
-    box-shadow: 10px 10px 0 rgba(13,18,38,.45);
-    overflow: hidden;
-  }
+  .frame { background: var(--night); border: 6px solid var(--night); border-radius: 10px; box-shadow: 10px 10px 0 rgba(13,18,38,.45); overflow: hidden; }
   .stage { position: relative; aspect-ratio: 16 / 9; width: 100%; background: var(--night-2); }
   .stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  .placeholder {
-    position: absolute; inset: 0;
-    display: grid; place-items: center; align-content: center; gap: .6rem;
-    text-align: center; padding: 1.25rem;
-    color: var(--muted);
-  }
-  .placeholder strong {
-    font-family: var(--display); font-weight: 400;
-    font-size: clamp(1.4rem, 4.4vw, 2.4rem); color: var(--text);
-  }
+  .placeholder { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: .6rem; text-align: center; padding: 1.25rem; color: var(--muted); }
+  .placeholder strong { font-family: var(--display); font-weight: 400; font-size: clamp(1.4rem, 4.4vw, 2.4rem); color: var(--text); }
 
-  .bar {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem;
-    padding: 1.1rem 1.25rem;
-    background: var(--night);
-  }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; padding: 1.1rem 1.25rem; background: var(--night); }
   button.attack {
-    font-family: var(--display);
-    font-size: clamp(1.15rem, 3.6vw, 1.6rem);
-    letter-spacing: .02em;
-    color: #fff;
-    background: var(--blood);
-    border: 0; border-radius: 8px;
-    padding: .75em 1.3em;
-    cursor: pointer;
+    font-family: var(--display); font-size: clamp(1.15rem, 3.6vw, 1.6rem); letter-spacing: .02em;
+    color: #fff; background: var(--blood); border: 0; border-radius: 8px; padding: .75em 1.3em; cursor: pointer;
     box-shadow: 0 6px 0 var(--blood-dark);
     transition: transform .08s ease, box-shadow .08s ease, background .15s ease;
   }
@@ -137,34 +83,19 @@
 
   .readout { display: grid; gap: .15rem; min-width: 0; }
   .readout .now { font-size: 1.05rem; color: var(--muted); }
-  .readout .now b {
-    font-family: var(--display); font-weight: 400;
-    font-size: 1.9rem; color: var(--sun); letter-spacing: .02em;
-    font-variant-numeric: tabular-nums;
-  }
+  .readout .now b { font-family: var(--display); font-weight: 400; font-size: 1.9rem; color: var(--sun); letter-spacing: .02em; font-variant-numeric: tabular-nums; }
   .readout a { color: var(--text); font-size: .95rem; text-underline-offset: 3px; }
   .count { margin-left: auto; text-align: right; color: var(--muted); font-size: .9rem; }
   .count b { display: block; font-family: var(--display); font-weight: 400; font-size: 1.7rem; color: var(--text); line-height: 1; }
 
-  .clips {
-    margin-top: 2.25rem;
-    background: rgba(13,18,38,.92);
-    border-radius: 10px;
-    padding: 1.4rem 1.25rem 1.5rem;
-    box-shadow: 10px 10px 0 rgba(13,18,38,.35);
-  }
+  .clips { margin-top: 2.25rem; background: rgba(13,18,38,.94); border-radius: 10px; padding: 1.4rem 1.25rem 1.5rem; box-shadow: 10px 10px 0 rgba(13,18,38,.35); }
   h2 { font-family: var(--display); font-weight: 400; font-size: 1.4rem; margin: 0 0 .25rem; }
   .clips p { margin: 0 0 1rem; color: var(--muted); font-size: .95rem; max-width: 60ch; }
   .grid { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); }
   .clip {
-    width: 100%;
-    display: grid; gap: .1rem; justify-items: start;
+    width: 100%; display: grid; gap: .1rem; justify-items: start;
     font: inherit; color: var(--text); text-align: left;
-    background: var(--night-2);
-    border: 2px solid transparent;
-    border-radius: 8px;
-    padding: .6rem .75rem;
-    cursor: pointer;
+    background: var(--night-2); border: 2px solid transparent; border-radius: 8px; padding: .6rem .75rem; cursor: pointer;
     transition: background .15s ease, border-color .15s ease;
   }
   .clip .n { font-size: .78rem; color: var(--muted); }
@@ -174,7 +105,7 @@
   .clip[aria-current="true"] { background: var(--blood); border-color: #fff; }
   .clip[aria-current="true"] .n { color: #ffd9d5; }
 
-  footer { margin-top: 1.75rem; font-size: .85rem; color: #fff; text-shadow: 0 1px 6px rgba(13,18,38,.8); }
+  footer { margin-top: 1.75rem; font-size: .85rem; color: #fff; text-shadow: 0 1px 6px rgba(13,18,38,.9); }
 
   button:focus-visible, a:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
 
@@ -184,7 +115,6 @@
     button.attack { width: 100%; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .bird { animation: none; }
     button.attack, .clip { transition: none; }
   }
 </style>
@@ -193,16 +123,30 @@
 <div class="scene" aria-hidden="true"></div>
 <div class="sun" aria-hidden="true"></div>
 <svg class="hills" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true">
-  <path d="M0 200V120C120 70 220 90 330 120S520 160 640 110 860 50 980 90 1130 130 1200 100V200Z" fill="#161c3a"/>
-  <path d="M0 200V160C150 120 260 150 400 170S650 130 800 150 1050 175 1200 140V200Z" fill="#0d1226"/>
+  <path d="M0 200V120C120 70 220 90 330 120S520 160 640 110 860 50 980 90 1130 130 1200 100V200Z" fill="#3a1f2a"/>
+  <path d="M0 200V160C150 120 260 150 400 170S650 130 800 150 1050 175 1200 140V200Z" fill="#1c0f18"/>
 </svg>
-<div class="birds" aria-hidden="true">
-  <svg class="bird b1" viewBox="0 0 40 18"><path d="M0 9Q10 -2 20 9Q30 -2 40 9Q30 6 20 17Q10 6 0 9Z"/></svg>
-  <svg class="bird b2" viewBox="0 0 40 18"><path d="M0 9Q10 -2 20 9Q30 -2 40 9Q30 6 20 17Q10 6 0 9Z"/></svg>
-  <svg class="bird b3" viewBox="0 0 40 18"><path d="M0 9Q10 -2 20 9Q30 -2 40 9Q30 6 20 17Q10 6 0 9Z"/></svg>
-  <svg class="bird b4" viewBox="0 0 40 18"><path d="M0 9Q10 -2 20 9Q30 -2 40 9Q30 6 20 17Q10 6 0 9Z"/></svg>
-  <svg class="bird b5" viewBox="0 0 40 18"><path d="M0 9Q10 -2 20 9Q30 -2 40 9Q30 6 20 17Q10 6 0 9Z"/></svg>
-</div>
+
+<!-- Aigle découpé à la hâte : ailes figées, aucun battement -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="eagle" viewBox="0 0 120 60">
+      <polygon points="2,12 38,22 60,30 82,22 118,12 98,38 66,40 54,40 22,38" fill="#2a1a14"/>
+      <polygon points="10,16 38,24 36,30 14,24" fill="#4a3022"/>
+      <polygon points="110,16 82,24 84,30 106,24" fill="#4a3022"/>
+      <ellipse cx="60" cy="36" rx="9" ry="15" fill="#3a2418"/>
+      <polygon points="53,48 67,48 72,59 48,59" fill="#f4efe4"/>
+      <circle cx="60" cy="21" r="7" fill="#f4efe4"/>
+      <polygon points="65,19 75,23 65,25" fill="#f2b705"/>
+      <circle cx="62" cy="19" r="1.4" fill="#000"/>
+    </symbol>
+    <symbol id="boom" viewBox="0 0 120 120">
+      <polygon points="60,2 72,34 104,18 86,48 118,60 86,72 104,102 72,86 60,118 48,86 16,102 34,72 2,60 34,48 16,18 48,34" fill="#ffe14d"/>
+      <polygon points="60,24 68,46 90,36 76,54 96,60 76,66 90,84 68,74 60,96 52,74 30,84 44,66 24,60 44,54 30,36 52,46" fill="#ff6a1a"/>
+    </symbol>
+  </defs>
+</svg>
+<div class="birds" id="birds" aria-hidden="true"></div>
 
 <div class="wrap">
   <header>
@@ -235,7 +179,7 @@
     </section>
   </main>
 
-  <footer>Vidéo hébergée sur YouTube, lecteur intégré.</footer>
+  <footer>Oiseaux découpés sur place, composités avec le plus grand mépris des lois de la physique.</footer>
 </div>
 
 <script>
@@ -244,10 +188,16 @@
   var CLIPS = ["47:00", "50:54", "53:37", "57:44", "1:03:48", "1:04:51",
                "1:06:38", "1:07:54", "1:11:04", "1:12:55", "1:25:54"];
 
+  /* Pour utiliser tes propres captures du film (PNG découpés, fond transparent),
+     dépose-les dans un dossier "birds" à côté de index.html et liste-les ici,
+     par exemple : ["birds/aigle1.png", "birds/aigle2.png"].
+     Si la liste est vide, les aigles dessinés dans la page sont utilisés. */
+  var CUSTOM_BIRD_IMAGES = [];
+
+  /* ---------- Lecteur et tirage ---------- */
   function toSeconds(ts) {
     return ts.split(":").reduce(function (acc, p) { return acc * 60 + Number(p); }, 0);
   }
-
   var stage = document.getElementById("stage");
   var placeholder = document.getElementById("placeholder");
   var nowEl = document.getElementById("now");
@@ -279,8 +229,7 @@
     if (old) old.remove();
 
     var f = document.createElement("iframe");
-    f.src = "https://www.youtube.com/embed/" + VIDEO_ID + "?start=" + secs +
-            "&autoplay=1&rel=0&playsinline=1";
+    f.src = "https://www.youtube.com/embed/" + VIDEO_ID + "?start=" + secs + "&autoplay=1&rel=0&playsinline=1";
     f.title = "Birdemic, extrait à " + ts;
     f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
     f.allowFullscreen = true;
@@ -304,6 +253,104 @@
     while (next === current && CLIPS.length > 1);
     play(next, true);
   });
+
+  /* ---------- Oiseaux : effets spéciaux volontairement ratés ---------- */
+  var NS = "http://www.w3.org/2000/svg";
+  var layer = document.getElementById("birds");
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var alive = 0;
+
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+
+  function makeBird(width) {
+    var el;
+    if (CUSTOM_BIRD_IMAGES.length) {
+      el = document.createElement("img");
+      el.src = CUSTOM_BIRD_IMAGES[Math.floor(Math.random() * CUSTOM_BIRD_IMAGES.length)];
+      el.alt = "";
+      el.draggable = false;
+    } else {
+      el = document.createElementNS(NS, "svg");
+      el.setAttribute("viewBox", "0 0 120 60");
+      var u = document.createElementNS(NS, "use");
+      u.setAttribute("href", "#eagle");
+      el.appendChild(u);
+      el.setAttribute("height", Math.round(width / 2));
+    }
+    el.setAttribute("class", "bird");
+    el.style.width = width + "px";
+    if (!CUSTOM_BIRD_IMAGES.length) el.style.height = (width / 2) + "px";
+    return el;
+  }
+
+  /* Traversée : pose figée, glissement saccadé, comme un autocollant tiré sur l'écran */
+  function cross() {
+    var w = rnd(60, 150), dir = Math.random() < 0.5 ? 1 : -1;
+    var vw = window.innerWidth, y = rnd(3, 42), tilt = rnd(-10, 10), drift = rnd(-5, 5);
+    var from = dir > 0 ? -w - 30 : vw + 30, to = dir > 0 ? vw + 30 : -w - 30;
+    var el = makeBird(w);
+    layer.appendChild(el);
+    alive++;
+    var a = el.animate([
+      { transform: "translate(" + from + "px," + y + "vh) rotate(" + tilt + "deg)" },
+      { transform: "translate(" + to + "px," + (y + drift) + "vh) rotate(" + tilt + "deg)" }
+    ], { duration: rnd(6500, 11000), easing: "steps(26, end)", fill: "forwards" });
+    a.onfinish = function () { el.remove(); alive--; };
+  }
+
+  /* Attaque kamikaze : l'oiseau grossit en ligne droite, puis explosion plate */
+  function dive() {
+    var el = makeBird(26);
+    var x = rnd(6, 80), y = rnd(4, 22);
+    el.style.left = x + "vw";
+    el.style.top = y + "vh";
+    layer.appendChild(el);
+    alive++;
+    var a = el.animate([
+      { transform: "translate(0,0) scale(1)" },
+      { transform: "translate(" + rnd(-6, 6) + "vw," + rnd(24, 34) + "vh) scale(7)" }
+    ], { duration: 2400, easing: "steps(12, end)", fill: "forwards" });
+    a.onfinish = function () {
+      var r = el.getBoundingClientRect();
+      el.remove(); alive--;
+      var boom = document.createElementNS(NS, "svg");
+      boom.setAttribute("class", "boom");
+      boom.setAttribute("viewBox", "0 0 120 120");
+      var u = document.createElementNS(NS, "use");
+      u.setAttribute("href", "#boom");
+      boom.appendChild(u);
+      boom.style.left = (r.left + r.width / 2 - 60) + "px";
+      boom.style.top = (r.top + r.height / 2 - 60) + "px";
+      layer.appendChild(boom);
+      var b = boom.animate([
+        { transform: "scale(.3)", opacity: 1 },
+        { transform: "scale(1.6)", opacity: 1, offset: .6 },
+        { transform: "scale(1.8)", opacity: 0 }
+      ], { duration: 700, easing: "steps(5, end)", fill: "forwards" });
+      b.onfinish = function () { boom.remove(); };
+    };
+  }
+
+  function loop(fn, min, max, limit) {
+    setTimeout(function () {
+      if (!document.hidden && alive < limit) fn();
+      loop(fn, min, max, limit);
+    }, rnd(min, max));
+  }
+
+  if (reduce) {
+    /* Version immobile : quelques oiseaux collés au ciel */
+    [[8, 10, 120], [62, 6, 90], [34, 24, 70], [80, 28, 130]].forEach(function (p) {
+      var el = makeBird(p[2]);
+      el.style.left = p[0] + "vw";
+      el.style.top = p[1] + "vh";
+      layer.appendChild(el);
+    });
+  } else {
+    for (var i = 0; i < 4; i++) setTimeout(cross, i * 500);
+    loop(cross, 1200, 2400, 9);
+    loop(dive, 4500, 8000, 11);
+  }
 })();
 </script>
 </body>
